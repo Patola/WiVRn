@@ -26,6 +26,7 @@
 
 #include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <nlohmann/json.hpp>
 
 namespace wivrn
@@ -250,6 +251,14 @@ std::unordered_map<std::string, application> list_applications()
 		// Try to guess host data dirs
 		do_data_dir("/run/host/usr/share", res);
 	}
+
+	std::erase_if(res, [](const auto & entry) {
+		const auto & [id, app] = entry;
+		if (app.name.contains(""))
+			return false;
+		std::cerr << "Ignoring application " << id << " because it has no default name" << std::endl;
+		return true;
+	});
 
 	return res;
 }
