@@ -17,8 +17,9 @@ including the shared H.264/H.265 encoder interfaces and capability probing.
 The previous local AV1 changes, level/tier helper and its standalone tests
 were removed in favor of upstream's implementation.
 
-Vulkan AV1 supports 8-bit and 10-bit Main-profile encoding. Select Vulkan
-explicitly: automatic backend selection keeps upstream's existing preferences.
+Vulkan AV1 supports 8-bit and 10-bit Main-profile encoding. Select both the
+Vulkan encoder and AV1 explicitly: upstream skips this combination if either
+the encoder or the codec is set to Auto.
 The upstream implementation currently uses a single tile and rejects AV1
 streams wider than 4096 pixels per encoder stream. The former local support
 for wider streams and custom level/tier updates is no longer part of this
@@ -34,7 +35,11 @@ workflow and guides for the server and Frame client.
 The synchronization through upstream `2529e0bf` takes the Simplified Chinese
 translation update and uses upstream's `dd472aee` CMake workaround for the
 Boost.Locale build failure. The previous fork-specific Boost patch was
-removed. The wire protocol is unchanged by this synchronization.
+removed. That earlier merge kept the same wire protocol.
+
+Upstream `52ee6fee` includes the v26.11 protocol revision bump. Rebuild the
+server and all headset clients together when updating from the earlier
+snapshot.
 
 ## Build and configuration
 
