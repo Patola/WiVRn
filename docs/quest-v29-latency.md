@@ -185,11 +185,11 @@ same source; the installed store client may use an incompatible protocol.
 
 The APK has package ID `org.meumeu.wivrn.questdiag` and label
 **WiVRn Quest Diagnostics**, with its own settings and headset identity.
-The helper uses Java 17 and the SDK/NDK already installed under Envision,
-and reads the existing signing password directly from its file. It does
-not copy or print signing credentials. Build outputs stay in ignored
-directories. Override `WIVRN_JAVA_HOME`, `ANDROID_HOME`, `WIVRN_SIGNING_DIR`,
-or `WIVRN_BUILD_JOBS` if needed.
+The helper uses CMake and CPack 4.5 or later, Java 17, and the SDK/NDK already
+installed under Envision. It reads the existing signing password directly from
+its file. Build outputs stay in ignored directories. Override `WIVRN_JAVA_HOME`,
+`ANDROID_HOME`, `ANDROID_NDK_ROOT`, `WIVRN_SIGNING_DIR`, or `WIVRN_BUILD_JOBS` if
+needed.
 
 Enable pairing with `./build-quest-server/server/wivrnctl pair` when connecting
 this separate package for the first time.
