@@ -273,6 +273,20 @@ xrt_result_t compositor::mark_frame(int64_t frame_id,
 	return XRT_ERROR_VULKAN;
 }
 
+// Applications can submit an upside-down image by giving a view with angle_up < angle_down.
+// The Steam Frame runtime puts such views at the wrong vertical angles, so read the image
+// from bottom to top and use a regular view instead.
+// https://github.com/ValveSoftware/SteamVR-for-Linux/issues/1120
+static void unflip_vertical(xrt_rect & rect, xrt_fov & fov)
+{
+	if (fov.angle_up >= fov.angle_down)
+		return;
+
+	std::swap(fov.angle_up, fov.angle_down);
+	rect.offset.h += rect.extent.h;
+	rect.extent.h = -rect.extent.h;
+}
+
 xrt_result_t compositor::layer_commit(xrt_graphics_sync_handle_t sync_handle)
 {
 	u_graphics_sync_unref(&sync_handle);
@@ -340,7 +354,6 @@ xrt_result_t compositor::layer_commit(xrt_graphics_sync_handle_t sync_handle)
 			src_fov[view] = data.fov;
 			flip_y = layer.data.flip_y;
 			view_info.pose[view] = xrt_cast(data.pose);
-			view_info.fov[view] = xrt_cast(data.fov);
 		}
 	}
 	else
@@ -360,10 +373,7 @@ xrt_result_t compositor::layer_commit(xrt_graphics_sync_handle_t sync_handle)
 		src = squasher.get_views();
 
 		for (int view = 0; view < 2; ++view)
-		{
 			view_info.pose[view] = xrt_cast(poses[view]);
-			view_info.fov[view] = xrt_cast(src_fov[view]);
-		}
 
 		image_barriers.push_back(
 		        vk::ImageMemoryBarrier2{
@@ -380,6 +390,12 @@ xrt_result_t compositor::layer_commit(xrt_graphics_sync_handle_t sync_handle)
 		                        .layerCount = 2,
 		                },
 		        });
+	}
+
+	for (int view = 0; view < 2; ++view)
+	{
+		unflip_vertical(src_rect[view], src_fov[view]);
+		view_info.fov[view] = xrt_cast(src_fov[view]);
 	}
 
 	image_barriers.push_back(
