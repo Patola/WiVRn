@@ -21,6 +21,10 @@ def stream_sha256(data):
 
 def verify_bundle(archive, root, commit):
     with tarfile.open(archive, "r:xz") as bundle:
+        for member in bundle.getmembers():
+            path = PurePosixPath(member.name)
+            if ".ko" in path.suffixes or path.parts[1:3] == ("lib", "modules"):
+                raise ValueError(f"{archive}: kernel module payload {member.name}")
         source = json.load(bundle.extractfile(f"{root}/SOURCE.json"))
         if source["source_commit"] != commit or source["component"] != "client":
             raise ValueError(f"{archive}: source commit/component mismatch")
@@ -53,28 +57,21 @@ def main():
     commit = subprocess.check_output(["git", "-C", root, "rev-parse", "HEAD"], text=True).strip()
     if os.environ.get("GITHUB_SHA", commit) != commit:
         raise ValueError("Checkout differs from the workflow's source commit")
-    allowed_assets = {
-        "wivrn-frame-av1-arm64.tar.xz",
-        "wivrn-server-x86_64.flatpak",
-        "AV1-QUICKSTART.md",
-        "BUILD-GUIDE.md",
-        "SOURCE.json",
-        "SHA256SUMS",
-    }
-    unexpected = {path.name for path in args.output.iterdir()} - allowed_assets
+    client_archive = args.output / "wivrn-frame-av1-arm64.tar.xz"
+    unexpected = {path.name for path in args.output.iterdir()} - {client_archive.name}
     if unexpected:
         raise ValueError(f"Unexpected release assets: {', '.join(sorted(unexpected))}")
-    client = verify_bundle(
-        args.output / "wivrn-frame-av1-arm64.tar.xz", "wivrn-frame-av1-arm64", commit
-    )
+    client = verify_bundle(client_archive, "wivrn-frame-av1-arm64", commit)
     if not args.flatpak.is_file() or args.flatpak.stat().st_size == 0:
         raise ValueError("Server Flatpak bundle is missing or empty")
-    shutil.copy2(args.flatpak, args.output / "wivrn-server-x86_64.flatpak")
+    client_archive.rename(args.output / "wivrn-patola-frame-arm64.tar.xz")
+    shutil.copy2(args.flatpak, args.output / "wivrn-patola-server-x86_64.flatpak")
     quickstart = (root / "docs/steam-frame-av1-guide.md").read_text()
     quickstart = quickstart.replace("(steam-frame-av1-building.md)", "(BUILD-GUIDE.md)")
     (args.output / "AV1-QUICKSTART.md").write_text(quickstart)
     shutil.copy2(root / "docs/steam-frame-av1-building.md", args.output / "BUILD-GUIDE.md")
     metadata = {
+        "package_name": "wivrn-patola",
         "source_commit": commit,
         "source_url": f"https://github.com/Patola/WiVRn/tree/{commit}",
         "workflow_run": os.environ.get("GITHUB_RUN_ID"),

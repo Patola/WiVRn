@@ -5,7 +5,7 @@ Linux ARM64 client to a Steam Frame, and connects them over the network.
 The server uses Vulkan Video AV1 encoding;
 the Frame uses its Qualcomm hardware decoder through V4L2/Iris.
 
-Start with the [CI-built package setup guide](https://github.com/Patola/WiVRn/blob/codex/quest-v29-latency/docs/steam-frame-av1-guide.md)
+Start with the [CI-built package setup guide](https://github.com/Patola/WiVRn/blob/patola-private-branch/docs/steam-frame-av1-guide.md)
 for ready-to-use downloads. Follow the instructions below when you want to
 compile the server and ARM64 client locally instead.
 
@@ -150,7 +150,7 @@ errors before continuing.
 ```bash
 mkdir -p "$HOME/src"
 cd "$HOME/src"
-git clone --single-branch --branch codex/quest-v29-latency \
+git clone --single-branch --branch patola-private-branch \
     https://github.com/Patola/WiVRn.git WiVRn-frame-av1
 cd WiVRn-frame-av1
 export WIVRN_SOURCE="$PWD"
@@ -455,7 +455,7 @@ also works. Restart the test server after editing its configuration.
 OpenVR games additionally need an API translator such as xrizer or
 OpenComposite. For Steam games, OpenXR also needs to be imported into the
 Steam runtime. See the branch's
-[OpenVR/Steam notes](https://github.com/Patola/WiVRn/blob/codex/quest-v29-latency/docs/steamvr.md).
+[OpenVR/Steam notes](https://github.com/Patola/WiVRn/blob/patola-private-branch/docs/steamvr.md).
 These are separate from enabling AV1.
 
 ## 11. Launch on the Frame, pair and connect
@@ -566,10 +566,10 @@ before the application starts.
 ## Sources and tested scope
 
 The ARM64 SDK tag and client build preset come from this branch's
-[Steam Frame CI job](https://github.com/Patola/WiVRn/blob/codex/quest-v29-latency/.github/workflows/Build.yml).
+[Steam Frame CI job](https://github.com/Patola/WiVRn/blob/patola-private-branch/.github/workflows/Build.yml).
 Additional implementation details and the November 16 gameplay/Quest tests
 are recorded in
-[Steam Frame AV1 notes](https://github.com/Patola/WiVRn/blob/codex/quest-v29-latency/docs/steam-frame-av1.md).
+[Steam Frame AV1 notes](https://github.com/Patola/WiVRn/blob/patola-private-branch/docs/steam-frame-av1.md).
 
 The fresh build checks for this guide were performed on the PC. They do not
 extend the hardware test results to other kernels, firmware, GPUs or networks.

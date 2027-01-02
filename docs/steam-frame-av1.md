@@ -6,7 +6,7 @@ For cloning and building the server and ARM64 client yourself, use
 [Local compilation (alternative)](steam-frame-av1-building.md).
 This page records implementation details and test results.
 
-This work stays on `codex/quest-v29-latency`. The branch uses upstream's
+The fork's `patola-private-branch` uses upstream's
 Vulkan AV1 encoder and retains the Frame AV1 decoder and VAAPI reconfiguration
 fix. See [the synchronization notes](vulkan-av1.md#source-and-changes).
 

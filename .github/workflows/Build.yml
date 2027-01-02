@@ -2,6 +2,9 @@ name: Build
 
 on:
   push:
+    branches-ignore: ['codex/quest-v29-latency']
+    # Fork release tags are published by the build of the tagged fork branch.
+    tags-ignore: ['v*-patola.*']
   pull_request:
   workflow_dispatch:
 
@@ -194,11 +197,11 @@ jobs:
         retention-days: 30
 
     - name: Package AV1 Frame client with executable permissions
-      if: github.repository == 'Patola/WiVRn' && github.ref == 'refs/heads/codex/quest-v29-latency'
+      if: github.repository == 'Patola/WiVRn' && github.ref == 'refs/heads/patola-private-branch'
       run: tools/package-steam-frame-av1.sh client install/usr av1-dist
 
     - name: Upload AV1 Frame bundle
-      if: github.repository == 'Patola/WiVRn' && github.ref == 'refs/heads/codex/quest-v29-latency'
+      if: github.repository == 'Patola/WiVRn' && github.ref == 'refs/heads/patola-private-branch'
       uses: actions/upload-artifact@v7
       with:
         name: wivrn-av1-frame-client
@@ -250,7 +253,7 @@ jobs:
       with:
         manifest-path: flatpak/io.github.wivrn.wivrn.yml
         bundle: wivrn-server.flatpak
-        branch: ${{ github.repository == 'Patola/WiVRn' && github.ref == 'refs/heads/codex/quest-v29-latency' && 'av1' || 'master' }}
+        branch: ${{ github.repository == 'Patola/WiVRn' && github.ref == 'refs/heads/patola-private-branch' && 'av1' || 'master' }}
         restore-cache: false
         save-cache: false
 
@@ -292,7 +295,7 @@ jobs:
     runs-on: ubuntu-24.04
     if: >-
       github.repository == 'Patola/WiVRn' &&
-      github.ref == 'refs/heads/codex/quest-v29-latency' &&
+      github.ref == 'refs/heads/patola-private-branch' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     permissions:
       actions: read
@@ -311,7 +314,7 @@ jobs:
         path: av1-server
     - name: Assemble and check matching release assets
       run: tools/prepare-steam-frame-av1-release.py av1-release av1-server/wivrn-server.flatpak
-    - name: Publish complete prerelease
+    - name: Publish complete release
       env:
         GH_TOKEN: ${{ github.token }}
         GH_REPO: ${{ github.repository }}
@@ -319,12 +322,28 @@ jobs:
         BUILD_NUMBER: ${{ github.run_number }}
         BUILD_ATTEMPT: ${{ github.run_attempt }}
       run: |
-        tag="frame-av1-r${BUILD_NUMBER}-${BUILD_ATTEMPT}-${SOURCE_SHA:0:8}"
-        gh release create "$tag" av1-release/* \
-          --target "$SOURCE_SHA" --draft --prerelease \
-          --title "Steam Frame AV1 build ${BUILD_NUMBER}.${BUILD_ATTEMPT}" \
-          --notes-file av1-release/AV1-QUICKSTART.md
-        gh release edit "$tag" --draft=false --prerelease --latest=false
+        tag=$(git for-each-ref --count=1 --sort=-version:refname --points-at "$SOURCE_SHA" \
+          --format='%(refname:short)' 'refs/tags/v*-patola.*')
+        if [[ -n "$tag" ]]; then
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?-patola\.[0-9]+$ ]]
+          create_flags=(--verify-tag --title "wivrn-patola ${tag#v}")
+          publish_flags=(--prerelease=false --latest)
+        else
+          tag="frame-av1-r${BUILD_NUMBER}-${BUILD_ATTEMPT}-${SOURCE_SHA:0:8}"
+          create_flags=(--target "$SOURCE_SHA" --prerelease --title "wivrn-patola CI build ${BUILD_NUMBER}.${BUILD_ATTEMPT}")
+          publish_flags=(--prerelease --latest=false)
+        fi
+        if draft=$(gh release view "$tag" --json isDraft --jq '.isDraft'); then
+          if [[ "$draft" != true ]]; then
+            echo "Release $tag is already public; leaving its assets in place."
+            exit 0
+          fi
+          gh release upload "$tag" av1-release/* --clobber
+        else
+          gh release create "$tag" av1-release/* --draft "${create_flags[@]}" \
+            --notes-file av1-release/AV1-QUICKSTART.md
+        fi
+        gh release edit "$tag" --draft=false "${publish_flags[@]}"
         {
           echo '### Steam Frame AV1 downloads'
           echo "https://github.com/$GH_REPO/releases/tag/$tag"

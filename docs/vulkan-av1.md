@@ -5,7 +5,7 @@ Use [Local compilation (alternative)](steam-frame-av1-building.md) for the
 complete server and ARM64 client build instructions. Use SteamOS's stock
 AV1-capable driver; the custom kernel module is retired.
 
-This work is on `codex/quest-v29-latency`. The translation branch (`master`)
+This work is on `patola-private-branch`. The translation branch (`master`)
 and the installed Envision WiVRn prefix are unchanged.
 
 ## Source and changes
@@ -95,7 +95,7 @@ To build this source through Envision, use a separate profile and set:
 | Profile field | Value |
 | --- | --- |
 | XR Service Repo | `/dados/git/WiVRn` |
-| XR Service Branch | `codex/quest-v29-latency` |
+| XR Service Branch | `patola-private-branch` |
 
 Envision can clone the local Git repository, so no push is required. Build
 that profile and select Vulkan + AV1 for the desired encoder streams in its

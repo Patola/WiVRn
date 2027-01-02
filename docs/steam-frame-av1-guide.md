@@ -1,4 +1,4 @@
-# WiVRn Vulkan AV1 on Steam Frame: setup guide
+# wivrn-patola on Steam Frame
 
 Use the **CI-built packages** for the standard setup. The workflow builds and
 publishes a matching Linux PC server and ARM64 client.
@@ -19,14 +19,14 @@ build instructions, plus deployment.
 
 ## Download the CI-built packages
 
-Get a **Steam Frame AV1 build** from
+Get a **wivrn-patola release** from
 [Patola/WiVRn Releases](https://github.com/Patola/WiVRn/releases).
 Download the server and client from **the same release**, plus `SHA256SUMS`.
 
 | Download | Where it runs |
 | --- | --- |
-| `wivrn-server-x86_64.flatpak` | Linux PC: server, dashboard and OpenXR runtime |
-| `wivrn-frame-av1-arm64.tar.xz` | Steam Frame: native ARM64 client |
+| `wivrn-patola-server-x86_64.flatpak` | Linux PC: server, dashboard and OpenXR runtime |
+| `wivrn-patola-frame-arm64.tar.xz` | Steam Frame: native ARM64 client |
 
 The server requires Flatpak with the KDE 6.11 runtime and a GPU/driver with
 Vulkan Video AV1 **encoding** support. Flatpak installs the required runtime;
@@ -58,7 +58,7 @@ Install Flatpak using your distribution's package manager, then:
 ```bash
 flatpak remote-add --user --if-not-exists flathub \
     https://flathub.org/repo/flathub.flatpakrepo
-flatpak install --user ./wivrn-server-x86_64.flatpak
+flatpak install --user ./wivrn-patola-server-x86_64.flatpak
 ```
 
 This build uses Flatpak branch **`av1`**, so it can coexist with the official
@@ -107,7 +107,7 @@ Enable SSH on the Frame. From the PC download directory, replace the example
 address with your Frame's IP:
 
 ```bash
-scp wivrn-frame-av1-arm64.tar.xz steamos@192.168.1.44:~/
+scp wivrn-patola-frame-arm64.tar.xz steamos@192.168.1.44:~/
 ```
 
 Open an SSH session to check the driver and extract the client:
@@ -131,7 +131,7 @@ to overlay an earlier bundle:
 set -euo pipefail
 mkdir -p "$HOME/mystuff"
 test ! -e "$HOME/mystuff/wivrn-frame-av1-arm64"
-tar -xJf "$HOME/wivrn-frame-av1-arm64.tar.xz" -C "$HOME/mystuff"
+tar -xJf "$HOME/wivrn-patola-frame-arm64.tar.xz" -C "$HOME/mystuff"
 cd "$HOME/mystuff/wivrn-frame-av1-arm64"
 sha256sum --check --quiet SHA256SUMS
 )
